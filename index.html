@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sân Thẻ Mobile</title>
+<meta name="claude:search" content="Game thẻ cầu thủ bóng đá màn hình ngang: mở pack trong cửa hàng, quay vé cầu thủ và xếp đội hình 4-3-3. Cầu thủ và mùa thẻ đều là hư cấu.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#071a1f}
+body{font-family:'Barlow Condensed',system-ui,sans-serif;color:#eafff6}
+#app{position:fixed;top:0;left:0;width:100vw;height:100dvh;display:flex;flex-direction:column;padding:6px max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 120%,#14634a,#071a1f 70%)}
+#app.rot{width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);padding:6px 36px}
+header{display:flex;gap:6px;align-items:center;font-size:17px}
+header span{margin-left:auto;font-weight:700}
+button{font:700 16px 'Barlow Condensed',sans-serif;border:0;border-radius:6px;padding:7px 12px;background:#173c42;color:#eafff6;cursor:pointer}
+button.on,.go{background:#c6ff3d;color:#06140f}
+button:disabled{opacity:.4}
+main{flex:1;min-height:0;overflow:auto;padding-top:8px}
+.row{display:flex;gap:12px;justify-content:center;align-items:center;height:100%}
+.split{display:flex;gap:8px;height:100%}
+nav{display:flex;flex-direction:column;gap:5px;width:120px;overflow:auto;flex:none}
+.offers{display:flex;gap:8px;flex:1;overflow-x:auto}
+.pack{width:135px;flex:none;position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px 4px;border:2px solid var(--c);border-radius:6px;background:repeating-conic-gradient(from 0deg at 50% 45%,#ffffff14 0 10deg,transparent 0 20deg),linear-gradient(170deg,var(--c),#0b1d46 70%);text-align:center}
+.pack>b{font-size:18px;line-height:1}
+.pack .card{--s:7px}
+.off{position:absolute;right:0;top:34px;background:#ffd34d;color:#000;padding:1px 5px;font-weight:800;z-index:2;transform:rotate(8deg)}
+.big{font-size:52px}
+.pool{display:grid;grid-template-columns:repeat(3,auto);gap:5px;justify-content:center}
+.pool .card{--s:6px}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;overflow:auto}
+.star{width:26%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.star .card{--s:min(15px,2.6vmin)}
+.card{width:10em;height:14em;font-size:var(--s,11px);position:relative;flex:none;background:var(--c);clip-path:var(--sh);cursor:pointer}
+.card:before{content:"";position:absolute;inset:.35em;background:var(--bg);clip-path:inherit}
+.card>*{position:absolute}
+.card svg{width:8.4em;right:.4em;top:1.4em}
+.ovr{left:.3em;top:.45em;font-size:2.6em;font-weight:800;line-height:.9;text-shadow:0 0 4px #000}
+.pos{left:.5em;top:2.5em;font-size:1.6em;font-weight:700}
+.nm{left:.3em;right:.3em;top:6.5em;text-align:center;font-size:1.45em;font-weight:800;white-space:nowrap;background:#000a}
+.ss{left:0;right:0;top:9.6em;text-align:center;font-size:1.2em;color:var(--c);font-weight:700;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}
+#modal{position:absolute;inset:0;background:#02090cee;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:5;padding:8px 30px}
+.grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;overflow:auto;max-height:80%;width:100%}
+.pop{animation:pop .5s both}
+@keyframes pop{from{transform:rotateY(90deg) scale(.6)}}
+#pitch{position:relative;height:100%;min-height:230px;border:2px solid #ffffff55;border-radius:8px;background:repeating-linear-gradient(90deg,#11573e 0 10%,#136245 10% 20%)}
+#pitch .slot{position:absolute;transform:translate(-50%,-50%)}
+.empty{width:10em;height:14em;font-size:var(--s);border:2px dashed #fff8;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#0004}
+.empty b{font-size:2.6em}
+.card svg.bd{width:2.4em;left:.8em;right:auto;top:6em}
+#money,#pts{font-size:15px}
+.fx{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle,#10262e,#000 75%)}
+.rays{position:absolute;width:200vmax;height:200vmax;left:calc(50% - 100vmax);top:calc(50% - 100vmax);background:repeating-conic-gradient(var(--c) 0 4deg,transparent 0 18deg);opacity:.2;animation:spin 8s linear infinite;-webkit-mask:radial-gradient(#000,transparent 50%);mask:radial-gradient(#000,transparent 50%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb{width:110px;height:140px;border-radius:12px;border:3px solid #fff;background:linear-gradient(150deg,var(--c),#08141c);box-shadow:0 0 50px 15px var(--c);z-index:1;animation:shake 1.4s ease-in both}
+@keyframes shake{10%,30%,50%{transform:rotate(-5deg)}20%,40%,60%{transform:rotate(5deg)}70%{transform:rotate(-12deg) scale(1.1)}80%{transform:rotate(12deg) scale(1.2)}100%{transform:scale(1.5);filter:brightness(3)}}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;animation:fl .6s both;z-index:3}
+@keyframes fl{to{opacity:0}}
+.walk{z-index:1;font-size:34px;font-weight:800;text-shadow:0 0 16px var(--c);animation:zoom .5s both;text-align:center}
+.walk svg{width:80px}
+@keyframes zoom{from{transform:scale(4);opacity:0}}
+.fx .card{--s:min(16px,3.4vmin);z-index:1;animation:flip 1s both}
+@keyframes flip{from{transform:rotateY(720deg) scale(.1)}}
+.fx button{z-index:4;position:absolute;right:20px;bottom:12px}
+.dot{position:absolute;top:-5%;width:8px;height:14px;animation:fall 2s linear infinite;z-index:2;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vmax) rotate(720deg)}}
+header{overflow-x:auto;white-space:nowrap}
+header{gap:3px}header button{font-size:13px;padding:5px 6px}#money{position:sticky;right:0;background:#071a1f;padding:0 4px}
+.side{width:150px;flex:none;overflow:auto;display:flex;flex-direction:column;gap:5px;align-items:stretch;text-align:center}
+.tile{flex:1;min-width:130px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px;border:2px solid var(--c);border-radius:8px;background:linear-gradient(var(--c),#0b1d26 75%);text-align:center}
+.tile>svg{width:70px}
+.bar{width:100%;height:6px;background:#0008}.bar i{display:block;height:100%;background:#3dffd0}
+.col{display:flex;flex-direction:column;gap:4px;min-width:95px;text-align:center}
+.col button{height:70px;background:#3b4fb0}
+.sel{outline:3px solid #c6ff3d;border-radius:6px}
+.item{text-align:center;--s:8px}
+.card>.rk{left:7.4em;top:7.3em;width:1.6em;height:1.6em;transform:rotate(45deg);border:1px solid #fff;font:800 1em sans-serif;text-align:center}
+.info{display:flex;gap:14px;align-items:flex-start;justify-content:center;overflow:auto;width:100%;--s:11px}
+.dm{display:inline-block;width:42px;height:42px;margin:3px;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){.pop,.rays,.dot,.orb,.fx .card{animation:none}}
+</style></head><body>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<div id="app">
+<header><button id="me" data-t="rank"></button><button data-t="shop">Cửa hàng</button><button data-t="draft">Draft</button><button data-t="team">Đội hình</button><button data-t="deal">Hợp đồng</button><button data-t="badge">Huy hiệu</button><button data-t="pass">Star Pass</button><button data-t="rank">BXH</button><button data-x="codebox">Nhập code</button><span id="money"></span><button id="gift"></button></header>
+<main id="main"></main>
+<div id="modal"></div>
+<div id="auth" style="position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow:auto;background:radial-gradient(ellipse at 50% 110%,#1d8a63,#06141c 70%)">
+<b style="font-size:40px;color:#c6ff3d">⚽ SÂN THẺ MOBILE</b>
+<div id="aform" style="display:none;flex-direction:column;gap:7px;align-items:center">
+<input id="mail" type="email" placeholder="Email" style="font:700 18px sans-serif;padding:9px;width:260px;border-radius:6px;border:0"><input id="pw" type="password" placeholder="Mật khẩu (từ 6 ký tự)" style="font:700 18px sans-serif;padding:9px;width:260px;border-radius:6px;border:0"><input id="nick" maxlength="16" placeholder="Tên nhân vật (khi đăng ký)" style="font:700 18px sans-serif;padding:9px;width:260px;border-radius:6px;border:0">
+<div><button class="go" data-x="login">Đăng nhập</button> <button data-x="signup">Đăng ký</button></div></div>
+<p id="amsg">Đang tải…</p></div>
+</div>
+<script>
+const S=[
+{n:'Khởi Nguyên',c:'#7fa9b5',b:0,sh:'inset(0 round 8%)',bg:'linear-gradient(150deg,#7fa9b588,#0b1d26 65%)'},
+{n:'Bão Lửa',c:'#ff6a3d',b:8,sh:'polygon(0 10%,18% 0,35% 7%,50% 0,65% 7%,82% 0,100% 10%,100% 82%,50% 100%,0 82%)',bg:'repeating-linear-gradient(115deg,#ff6a3d99 0 8%,#7a1010 8% 20%)'},
+{n:'Cực Quang',c:'#4be3ff',b:15,sh:'polygon(50% 0,100% 12%,92% 50%,100% 82%,50% 100%,0 82%,8% 50%,0 12%)',bg:'linear-gradient(120deg,#0b2a66,#4be3ff 40%,#3dffa0 55%,#3b1a78 80%)'},
+{n:'Vương Miện',c:'#ffd34d',b:22,sh:'polygon(0 0,25% 10%,50% 0,75% 10%,100% 0,100% 80%,50% 100%,0 80%)',bg:'repeating-conic-gradient(at 50% 40%,#c99a1e 0 12deg,#3a2804 0 24deg)'},
+{n:'Ngân Hà',c:'#b06bff',b:28,sh:'polygon(20% 0,80% 0,100% 20%,100% 80%,80% 100%,20% 100%,0 80%,0 20%)',bg:'radial-gradient(circle at 20% 25%,#fff 0 1%,transparent 2%),radial-gradient(circle at 75% 60%,#fff 0 1%,transparent 2%),radial-gradient(circle at 60% 25%,#ff7ae0,#3b1680 45%,#08021c)'},
+{n:'Bất Tử',c:'#ff4fa8',b:34,sh:'polygon(0 18%,12% 4%,35% 8%,50% 0,65% 8%,88% 4%,100% 18%,93% 75%,50% 100%,7% 75%)',bg:'repeating-radial-gradient(circle at 50% 35%,#ff4fa8 0 6%,#fff 7%,#5a0a4a 9% 16%)'},
+{n:'Thần Thoại',c:'#3dffd0',b:36,sh:'polygon(0 6%,15% 14%,30% 3%,50% 0,70% 3%,85% 14%,100% 6%,94% 45%,100% 72%,50% 100%,0 72%,6% 45%)',bg:'repeating-conic-gradient(from 8deg at 50% 0,#3dffd0 0 6deg,#04433c 0 16deg,#ffd34d 0 18deg)'}];
+const POS=['GK','LB','CB','RB','CM','LW','ST','RW'];
+const NAMES='Courtois,A. Davies,Van Dijk,Hakimi,Bellingham,Vinícius Jr,Haaland,Salah,Alisson,T. Hernández,Rúben Dias,Arnold,Pedri,R. Leão,Kane,Saka,Ederson,Robertson,Saliba,Carvajal,Rodri,Son,Lewandowski,Yamal,Donnarumma,Grimaldo,Rüdiger,Frimpong,Valverde,L. Díaz,Osimhen,Dembélé'.split(',');
+const P=NAMES.map((n,i)=>({n,pos:POS[i%8],base:64+(i*7)%19,club:i%4}));
+'Isak,Doku,Olise,Wirtz,Gvardiol,Maignan,Mbappé,Neymar Jr,Messi,De Bruyne,Marquinhos,Oblak,Pelé,Ronaldinho,C. Ronaldo,Zidane,Maldini,Buffon'.split(',').forEach((n,i)=>P.push({n,pos:['ST','LW','RW','CM','CB','GK'][i%6],base:[82,78,76,74,72,70][i%6],club:4+(i/6|0)}));
+'Neuer:0:80,Casillas:0:78,Marcelo:1:76,R. Carlos:1:79,Ramos:2:80,Puyol:2:78,Beckenbauer:2:82,Cafu:3:81,Lahm:3:79,Modrić:4:80,Iniesta:4:81,Xavi:4:79,Kroos:4:77,Ribéry:5:78,Henry:5:82,Ronaldo:6:82,Suárez:6:78,Benzema:6:80,Beckham:7:79,Robben:7:80'.split(',').forEach(t=>{const[n,q,b]=t.split(':');P.push({n,pos:POS[q],base:+b,club:7})});
+const CLUB=[['Rồng Biển','#2867e0','M8 18q6-8 12 0t12 0M8 27q6-8 12 0t12 0'],['Sao Đỏ','#d8263f','M20 9l4 9 10 1-8 7 2 10-8-5-8 5 2-10-8-7 10-1z'],['Thành Cổ','#16865a','M11 31V11h4v6h3v-6h4v6h3v-6h4v20z'],['Tia Chớp','#7b3fd1','M23 7L11 23h8l-3 13 13-18h-8z'],['Vệ Binh Phương Bắc','#0e8fb0','M20 8v26M9 14l22 14M31 14L9 28'],['Liên Quân Thiên Hà','#4b1c9c','M20 21q6-6 9 1c2 9-14 12-18 3S14 6 28 9'],['Thần Thú Bất Tử','#b3155f','M20 7q12 14 8 22t-16 0q-3-7 3-13 0 6 4 7-4-8 1-16z'],['Đền Thần','#0a7d6c','M7 15l13-8 13 8M11 18v14M20 18v14M29 18v14M8 34h24']];
+const badge=k=>`<svg class="bd" viewBox="0 0 40 44"><path d="M2 3h36v24L20 43 2 27z" fill="${CLUB[k][1]}" stroke="#fff" stroke-width="2"/><path d="${CLUB[k][2]}" fill="none" stroke="#fff" stroke-width="3"/></svg>`;
+const TH={2:32,4:38,5:44,6:50},rnd=s=>s>=7?+((k)=>k[Math.random()*k.length|0])(Object.keys(MAP[s])):TH[s]?TH[s]+(Math.random()*(s===6?20:6)|0):Math.random()*38|0;
+const GOALS=[[50,{gem:200}],[150,{ticket:5}],[300,{coin:30000}],[600,{gem:1000}],[1000,{ticket:20}],[1600,{gem:3000}]];
+const BACK=[['GK',7,50],['LB',28,13],['CB',23,37],['CB',23,63],['RB',28,87]];
+const F=[
+{n:'4-3-3',s:[...BACK,['CM',50,25],['CM',45,50],['CM',50,75],['LW',75,15],['ST',86,50],['RW',75,85]]},
+{n:'4-4-2',s:[...BACK,['LW',56,13],['CM',50,37],['CM',50,63],['RW',56,87],['ST',83,35],['ST',83,65]]},
+{n:'4-2-2-2',s:[...BACK,['CM',45,36],['CM',45,64],['LW',66,17],['RW',66,83],['ST',86,37],['ST',86,63]]}];
+let SLOTS=F[0].s,sub='all';const sel=new Set();
+let G={coin:10000,gem:1000,ticket:3,own:[],team:Array(11).fill(null),gift:0,id:1,day:'',bought:{},pity:{},pts:0,claimed:0,sh:0,bx:{},bl:{},eq:0,fm:0,vip:0,got:{}},tab='shop',busy=false,cat='hot',ev=0;
+try{Object.assign(G,JSON.parse(localStorage.getItem('santhe'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('santhe',JSON.stringify(G))}catch(e){}window.cloudSave&&cloudSave()};
+const $=q=>document.querySelector(q),main=$('#main'),modal=$('#modal');
+const ovr0=c=>c.s>=7?MAP[c.s][c.p][0]:P[c.p].base+S[c.s].b,ovr=c=>ovr0(c)+(c.r||0);
+const price=c=>[200,600,1800,5000,9000,15000][c.s];
+function fix(){G.rp||=0;G.codes||={};G.extra||=0;G.own.forEach(c=>{if(c.s<3)c.s=3});
+ if(G.day!==new Date().toDateString()){G.day=new Date().toDateString();G.bought={}}
+ if(G.book!==4){G.book=4;if(G.vip)G.gem+=1500;G.vip=0;G.got={};G.pts=0;G.extra=0;save()}}
+fix();
+function face(i){
+ const skin=['#f1c7a3','#d99e73','#a86b47','#6e422b'][(i*3+(i>>2))%4],hair=['#17120f','#4a2c18','#c9973f','#7a2a1d'][(i*5+1)%4],kit=['#e63950','#2867e0','#f4f4f4','#16a36a','#7b3fd1'][i%5];
+ const h=['M27 36Q28 10 50 12Q73 10 73 36Q62 22 27 36','M25 46Q15 6 50 9Q85 6 75 46L70 27Q50 36 30 27Z','M28 30L32 8L42 18L50 4L58 18L68 8L72 30Q50 18 28 30','M27 34Q30 18 50 18Q70 18 73 34Q50 27 27 34'][(i+(i>>3))%4];
+ return `<svg viewBox="0 0 100 100"><path d="M10 100Q12 72 38 68H62Q88 72 90 100Z" fill="${kit}"/><path d="M41 55H59V70Q50 80 41 70Z" fill="${skin}"/><ellipse cx="50" cy="40" rx="22" ry="27" fill="${skin}"/><path d="${h}" fill="${hair}"/><path d="M36 35h9M55 35h9" stroke="${hair}" stroke-width="3"/><circle cx="41" cy="41" r="2.5"/><circle cx="59" cy="41" r="2.5"/><path d="M42 55Q50 ${i%3?61:56} 58 55" stroke="#5b2a22" stroke-width="2.5" fill="none"/>${i%4==1?`<path d="M32 51Q50 78 68 51Q63 70 50 68Q37 70 32 51" fill="${hair}"/>`:''}</svg>`}
+const card=(c,extra='',o=ovr(c))=>`<div class="card ${extra}" data-id="${c.id}" style="--c:${S[c.s].c};--sh:${S[c.s].sh};--bg:${S[c.s].bg}">${face(c.p)}${c.s>=7?tag(MAP[c.s][c.p][1]):badge(P[c.p].club)}${c.r?`<i class="rk" style="background:${RC[c.r-1]}">${c.r}</i>`:''}<span class="ovr">${o}</span><span class="pos">${P[c.p].pos}</span><span class="nm">${P[c.p].n}</span><span class="ss">${S[c.s].n}</span></div>`;
+function roll(w){let r=Math.random()*100;return w.findIndex(x=>(r-=x)<0)}
+function make(s,p=rnd(s)){const c={id:G.id++,p,s};if(s>=2){c.pt=Math.max(1,ovr(c)-75);G.pts+=c.pt;G.bx[s]=(G.bx[s]||0)+c.pt}G.own.push(c);return c}
+const CATS={hot:'Đề xuất',deal:'Ưu đãi',gold:'Gói vàng',tk:'Vé và đổi'};
+const K=(cat,n,cur,cost,num,w,off,lim,get)=>({cat,n,cur,cost,num,w,off,lim,get});
+const PACKS=[
+K('hot','Cầu thủ nổi bật','gem',500,1,[0,0,0,40,40,20],30,1),
+K('hot','Gói Ngân Hà','gem',300,3,[0,0,40,40,17,3],40,2),
+K('hot','Gói Tân Thủ','coin',2000,5,[60,30,10,0,0,0],50,3),
+K('deal','Ưu đãi Tuần','gem',900,10,[0,30,40,20,8,2],35,1),
+K('deal','Ưu đãi Bất Tử','gem',1200,3,[0,0,0,50,32,18],40,1),
+K('deal','Combo 10 vé','gem',700,0,0,30,2,{ticket:10}),
+K('hot','Gói Thần Thoại','gem',1500,3,[0,0,0,0,40,45,15],25,2),
+K('gold','Gói Sân Cỏ','coin',1500,3,[60,30,8,2,0,0]),
+K('gold','Gói Bùng Nổ','coin',6000,5,[20,35,30,12,3,0]),
+K('gold','Gói Đế Vương','coin',20000,5,[0,20,40,28,10,2]),
+K('tk','1 vé Draft','gem',100,0,0,0,0,{ticket:1}),
+K('tk','10 vé Draft','gem',900,0,0,10,0,{ticket:10}),
+K('tk','Đổi 5.000 vàng','gem',100,0,0,0,0,{coin:5000})];
+const EV=[{n:'Sao Cực Quang',a:2,f:[32,33,34,35,36,37]},{n:'Dải Ngân Hà',a:4,f:[38,39,40,41,42,43]},{n:'Huyền Thoại Bất Tử',a:5,f:[44,45,46,47,48,49]},{n:'Thần Thoại 118',a:6,f:[65,64,56,62,59,50]}];
+S.push({n:'C1',c:'#6f9bff',b:38,sh:'polygon(50% 0,62% 7%,100% 7%,94% 50%,100% 80%,50% 100%,0 80%,6% 50%,0 7%,38% 7%)',bg:'radial-gradient(circle at 50% 30%,#3d6bff,transparent 60%),repeating-conic-gradient(at 50% 35%,#0b1a6b 0 20deg,#1c2f9e 0 36deg)'});
+'Raphinha:5,Cubarsí:2,Kvaratskhelia:5,Vitinha:4,Butez:0,Diao:7,Isco:4,Antony:7,Rice:4'.split(',').forEach(t=>{const[n,q]=t.split(':');P.push({n,pos:POS[q],base:74,club:7})});
+const C1={23:[120,'BAR'],12:[118,'BAR'],70:[119,'BAR'],71:[116,'BAR'],38:[120,'RMA'],5:[119,'RMA'],4:[118,'RMA'],0:[117,'RMA'],31:[120,'PSG'],72:[119,'PSG'],73:[118,'PSG'],3:[117,'PSG'],74:[112,'COM'],75:[111,'COM'],2:[116,'LIV'],32:[115,'LIV'],35:[115,'LIV'],76:[113,'BET'],77:[111,'BET'],15:[117,'ARS'],18:[116,'ARS'],78:[116,'ARS']};
+const tag=t=>`<svg class="bd" viewBox="0 0 40 44"><path d="M2 3h36v24L20 43 2 27z" fill="#0b2a8a" stroke="#fff" stroke-width="2"/><text x="20" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${t}</text></svg>`;
+EV.splice(0,9,{n:'C1 Draft A',a:7,f:[23,38,31,70,5,72,12,4,73,71,0,3]},{n:'C1 Draft B',a:7,f:[15,2,32,35,18,78,76,74,75,77]});
+PACKS.splice(0,99,
+K('hot','Siêu Sao C1','gem',2000,1,[0,0,0,0,0,0,30,70],20,2),
+K('hot','Gói C1','gem',900,3,[0,0,0,20,30,20,15,15],30,3),
+K('hot','Gói Tân Thủ','coin',2000,5,[0,0,0,90,10,0,0,0],50,3),
+K('deal','Ưu đãi Tuần C1','gem',1800,10,[0,0,0,35,30,15,10,10],35,1),
+K('deal','Combo 10 vé','gem',700,0,0,30,2,{ticket:10}),
+K('gold','Gói Vàng','coin',3000,3,[0,0,0,80,17,3,0,0]),
+K('gold','Gói Đế Vương','coin',20000,5,[0,0,0,45,30,15,7,3]),
+...PACKS.filter(p=>p.cat==='tk'));
+G.own.forEach(c=>{if(c.s<3)c.s=3});if(G.eq!==6&&G.eq!==7)G.eq=0;
+[['Huyền Thoại','#ffe9a8','radial-gradient(circle at 50% 30%,#fff3c4,#b98a1c 40%,#241800 85%)'],['Quả Bóng Vàng','#ffc93c','repeating-conic-gradient(at 50% 35%,#ffcf3f 0 6deg,#171003 0 20deg)']].forEach(([n,c,bg])=>S.push({n,c,b:38,sh:'polygon(50% 0,68% 9%,100% 4%,95% 40%,100% 78%,50% 100%,0 78%,5% 40%,0 4%,32% 9%)',bg}));
+const MAP={7:C1,8:{},9:{}},fill=(m,t,l)=>l.split(',').forEach(x=>{const[p,o]=x.split(':');m[p]=[+o,t]});
+fill(MAP[8],'HT','44:120,65:119,45:118,47:118,56:117,48:116,64:116,49:115,57:114');
+fill(MAP[9],'QBV','40:120,46:120,38:119,31:118,47:118,45:117,59:116,20:116');
+EV.push({n:'Huyền Thoại 120',a:8,f:[44,65,45,47,56,48,64,49,57]},{n:'Quả Bóng Vàng 120',a:9,f:[40,46,38,31,47,45,59,20]});
+PACKS.unshift(K('hot','Gói Đỉnh Cao 120','gem',2500,3,[0,0,0,0,0,30,30,20,10,10],30,3));
+const ic=c=>c==='gem'?'💎':'🪙',fmt=n=>n.toLocaleString('vi');
+function draft(){
+ const e=EV[ev],y=G.pity[ev]||={a:0,b:0};y.a++;y.b++;const r=Math.random()*100;
+ if(y.a>=100||r<3){y.a=y.b=0;return make(e.a,e.f[Math.random()*e.f.length|0])}
+ if(y.b>=10||r<18){y.b=0;return make(e.a-1)}
+ return make(3+(Math.random()*3|0))}
+let last=[],head='',timers=[];
+function show(cards,title){
+ last=cards.sort((a,b)=>ovr(b)-ovr(a));head=title;timers.forEach(clearTimeout);
+ const c=last[0],s=S[c.s],k=c.s>=7?[MAP[c.s][c.p][1]]:CLUB[P[c.p].club];
+ modal.style.display='flex';
+ modal.innerHTML=`<div class="fx" style="--c:${s.c}"><div class="rays"></div><div id="stage" style="display:contents"><div class="orb"></div></div><button data-skip>Bỏ qua</button></div>`;
+ const step=(t,h,flash)=>timers.push(setTimeout(()=>{const e=$('#stage');if(e)e.innerHTML=h+(flash?'<div class="flash"></div>':'')},t));
+ let t=1400;
+ if(c.s>=2){step(t,`<div class="walk">${P[c.p].pos}</div>`,1);step(t+=900,`<div class="walk">${c.s>=7?tag(k[0]):badge(P[c.p].club)}<br>${k[0]}</div>`);step(t+=900,`<div class="walk" style="color:${s.c}">Mùa ${s.n}<br>OVR ${ovr(c)}</div>`);t+=1000}
+ const dots=Array.from({length:c.s>=4?50:c.s*6+6},(_,i)=>`<i class="dot" style="left:${i*37%100}%;animation-delay:-${i*.17%2}s;background:${[s.c,'#fff','#ffd34d'][i%3]}"></i>`).join('');
+ step(t,card(c)+dots,1);
+ timers.push(setTimeout(()=>{const x=$('[data-skip]');if(x)x.textContent='Tiếp tục'},t));
+}
+function reveal(){timers.forEach(clearTimeout);const pt=last.reduce((a,c)=>a+(c.pt||0),0);
+ modal.innerHTML=`<h2>${head}${pt?` · +${pt} điểm sự kiện`:''}</h2><div class="grid">${last.map((c,i)=>`<div class="pop" style="animation-delay:${i*.12}s">${card(c)}</div>`).join('')}</div><button class="go" data-close>Nhận thẻ</button>`}
+function rewards(){modal.style.display='flex';
+ modal.innerHTML=`<h2>Điểm sự kiện: ${G.pts}</h2><small>Nhận thẻ mùa Cực Quang, Ngân Hà, Bất Tử để tích điểm. OVR càng cao điểm càng nhiều.</small><div class="grid">${GOALS.map(([n,g],i)=>{const k=Object.keys(g)[0];return `<button class="${i===G.claimed&&G.pts>=n?'go':''}" data-claim ${i===G.claimed&&G.pts>=n?'':'disabled'}>${n} điểm: ${fmt(g[k])} ${{gem:'💎',coin:'🪙',ticket:'🎟️'}[k]}${i<G.claimed?' ✓':''}</button>`}).join('')}</div><button data-close>Đóng</button>`}
+function pos(){
+ const h=main.clientHeight,w=$('#pitch').clientWidth;
+ $('#pitch').style.setProperty('--s',Math.max(5,Math.min(h/58,w/80))+'px');
+}
+const at=i=>G.own.find(c=>c.id===G.team[i]);
+const lv=s=>Math.min(5,(G.bx[s]||0)/100|0);
+const eff=(c,i)=>Math.min(120,ovr0(c)+(G.eq===c.s?lv(c.s):0))+(c.r||0)-(P[c.p].pos===SLOTS[i][0]?0:6);
+function render(){
+ $('#me').textContent='👤 '+(G.nick||'Tài khoản');
+ SLOTS=F[G.fm].s;
+ const short=n=>n>=1e5?fmt(n/1000|0)+'K':fmt(n);
+ $('#money').textContent=`💎 ${short(G.gem)}  🪙 ${short(G.coin)}  🎟️ ${G.ticket}`;
+
+ document.querySelectorAll('[data-t]').forEach(b=>b.className=b.dataset.t===tab?'on':'');
+ if(tab==='shop')main.innerHTML=`<div class="split"><nav>${Object.entries(CATS).map(([k,n])=>`<button data-cat="${k}" class="${k===cat?'go':''}">${n}</button>`).join('')}</nav><div class="offers">${PACKS.map((p,i)=>{if(p.cat!==cat)return'';const top=p.w?p.w.reduce((m,x,j)=>x?j:m,0):0,left=p.lim?p.lim-(G.bought[p.n]||0):1;return `<div class="pack" style="--c:${S[p.w?top:4].c}"><b>${p.n}</b>${p.off?`<span class="off">Giảm ${p.off}%</span>`:''}${p.w?card({p:top>=7?+Object.keys(MAP[top])[i%8]:TH[top]?TH[top]+i%6:(i*5+3)%32,s:top}):`<span class="big">${p.get.coin?'🪙':'🎟️'}</span>`}<small>${p.num?`${p.num} thẻ, cao nhất ${S[top].n} ${p.w[top]}%`:''}${p.lim?`<br>Hôm nay còn ${left}/${p.lim}`:''}</small><button class="go" data-pack="${i}" ${G[p.cur]<p.cost||left<1?'disabled':''}>${p.off?`<s>${fmt(Math.round(p.cost/(1-p.off/100)/10)*10)}</s> `:''}${ic(p.cur)} ${fmt(p.cost)}</button></div>`}).join('')}</div></div>`;
+ if(tab==='draft'){const e=EV[ev],y=G.pity[ev]||{a:0,b:0};main.innerHTML=`<div class="split"><nav>${EV.map((x,i)=>`<button data-ev="${i}" class="${i===ev?'go':''}">${x.n}</button>`).join('')}<button data-go="tk">Mua vé</button></nav><div class="mid" style="background:linear-gradient(140deg,${S[e.a].c}55,transparent)"><b>${e.n}</b><div class="pool">${e.f.slice(0,6).map(p=>card({p,s:e.a})).join('')}</div><small>Pool A 3%, Pool B (${S[e.a-1].n}) 15%. Chắc chắn B trở lên sau ${10-y.b} lượt, A sau ${100-y.a} lượt.</small><div><button data-draft="1" ${G.ticket<1?'disabled':''}>Quay 1 🎟️ 1</button> <button class="go" data-draft="10" ${G.ticket<10?'disabled':''}>Quay 10 🎟️ 10</button></div></div><div class="star">${card({p:e.f[0],s:e.a})}</div></div>`}
+ if(VIEW[tab])VIEW[tab]();
+ tick();save();
+}
+const val=c=>Math.round(5*1.1**(ovr(c)-64));
+const B=(x,v,t,cls='',off)=>`<button data-x="${x}" data-v="${v}" class="${cls}" ${off?'disabled':''}>${t}</button>`;
+const ALL=[];P.slice(0,70).forEach((x,p)=>ALL.push({p,s:p<38?3:p<44?4:p<50?5:6}));[7,8,9].forEach(s=>Object.keys(MAP[s]).forEach(p=>ALL.push({p:+p,s})));ALL.sort((a,b)=>ovr(b)-ovr(a));
+const FREE=[['coin',5000],['ticket',3],['sh',400],['gem',200],['ticket',5],['coin',20000],['sh',1000],['gem',400],['ticket',10],['card',6]];
+const VIP=[['ticket',10],['sh',800],['gem',400],['coin',50000],['ticket',10],['sh',2000],['gem',600],['ticket',20],['sh',4000],['card',7]];
+FREE.push(['ticket',20],['card',6],['gem',1000],['coin',100000],['ticket',25]);VIP.push(['gem',2000],['card',7],['ticket',30],['sh',5000],['gem',3000]);
+const gen=(a,cards)=>Array.from({length:50},(_,i)=>cards[i+1]?['card',cards[i+1]]:a[i%a.length]);
+FREE.splice(0,99,...gen([['coin',2000],['ticket',1],['sh',100],['gem',50],['rp',40]],{25:6,50:7}));
+VIP.splice(0,99,...gen([['ticket',2],['gem',80],['rp',80],['sh',200],['coin',5000]],{10:6,25:7,40:8,50:9}));
+const RC=['#2fbf4a','#2f86ff','#9b4dff','#e5364a','#f5a623'];
+const SK={ATT:[['Dứt điểm',1],['Tốc độ',0],['Rê bóng',3]],CM:[['Chuyền',2],['Thể lực',5],['Sức mạnh',5]],CB:[['Tắc bóng',4],['Sức mạnh',5],['Chặn đứng',4]],FB:[['Tắc bóng',4],['Cân bằng',3],['Phòng thủ',4]],GK:[['Bắt bóng',1],['Phản xạ',3],['Đổ người',0]]};
+const OFF={GK:[0,1,-9,2,-30,-3],ATT:[2,2,-6,1,-35,-7],CM:[-4,-6,2,0,-8,0],CB:[-9,-30,-12,-14,2,1],FB:[0,-22,-6,-5,-1,-2]};
+const role=p=>p==='GK'||p==='CM'||p==='CB'?p:p==='LB'||p==='RB'?'FB':'ATT';
+const cost=c=>{const o=ovr0(c);return(o<96?60:o<100?80:o<106?100:o<110?120:140)*((c.r||0)+1)};
+const gem=(color,icon,off)=>`<svg class="dm" viewBox="0 0 40 40" style="opacity:${off?.3:1}"><path d="M20 1l19 19-19 19L1 20z" fill="${color}" stroke="#fff" stroke-width="2"/><path d="${icon}" fill="none" stroke="#fff" stroke-width="2.5"/></svg>`;
+const ICON=['M13 20a7 7 0 1 0 14 0 7 7 0 1 0-14 0M20 16l4 3-2 5h-4l-2-5z','M22 10l-8 12h7l-3 9 9-13h-7z','M12 26q4-14 16-12M22 10l7 4-5 6'];
+function info(c,i){
+ const x=P[c.p],g=role(x.pos),r=c.r||0;c.sk||={};const free=r-Object.values(c.sk).reduce((a,b)=>a+b,0);
+ const names=g==='GK'?['Đổ người','Bắt bóng','Phát bóng','Phản xạ','Tốc độ','Chọn vị trí']:['Tốc độ','Sút','Chuyền','Rê bóng','Phòng thủ','Thể lực'];
+ const stats=names.map((n,k)=>{let v=ovr(c)+OFF[g][k]+(c.p*7+k*5)%5-2;SK[g].forEach((s,j)=>{if(s[1]===k)v+=3*(c.sk[j]||0)});return `<div style="display:flex;justify-content:space-between;gap:14px"><span>${n}</span><b>${v}</b></div>`}).join('');
+ modal.style.display='flex';
+ modal.innerHTML=`<div class="info">${card(c)}<div style="min-width:130px">${stats}</div><div style="text-align:center"><b>Thăng hạng (🔷 ${fmt(G.rp)})</b><div>${RC.map((col,k)=>gem(col,'M12 24l8-9 8 9',k>=r)).join('')}</div>${B('up',c.id,r<5?'Thăng hạng 🔷 '+cost(c):'Đã tối đa','go',r>=5||G.rp<cost(c))}<p><b>Điểm kỹ năng: ${free}</b></p><div style="display:flex;gap:6px;justify-content:center">${SK[g].map((s,j)=>`<div>${gem('#4156c9',ICON[j],!c.sk[j])}<br><small>${s[0]} ${c.sk[j]||0}/3</small><br>${B('skill',c.id+'-'+j,'+1','go',free<1||(c.sk[j]||0)>=3)}</div>`).join('')}</div></div></div><div>${i!==undefined?B('swap',i,'Đổi cầu thủ'):''} <button data-close>Đóng</button></div>`}
+const U={rp:'🔷',coin:'🪙',gem:'💎',ticket:'🎟️',sh:'🧩',card:'🃏'};
+const plv=()=>Math.min(50,G.pts/50|0);
+const can=(k,i)=>i<plv()&&!G.got[k+i]&&(k==='f'||G.vip);
+function take(k,i){if(!can(k,i))return[];const[t,n]=(k==='f'?FREE:VIP)[i];G.got[k+i]=1;if(t==='card')return[make(n)];G[t]+=n;return[]}
+const VIEW={
+rank(){
+ const inp=(id,t,ph,v='')=>`<input id="${id}" type="${t}" placeholder="${ph}" value="${esc(v)}" style="font:700 16px sans-serif;padding:6px;width:150px">`;
+ main.innerHTML=`<div style="max-width:520px;margin:auto;text-align:center;font-size:18px"><p>Xin chào <b>${esc(G.nick||'')}</b>. OVR đội: <b>${teamOvr()}</b> ${B('logout',0,'Đăng xuất')}</p><p>${rmsg}</p>${rows.map((r,i)=>`<div style="display:flex;gap:10px;padding:5px 10px;border-bottom:1px solid #fff3;${r.uid===uid?'color:#c6ff3d':''}"><b>${i+1}</b><span>${esc(r.name)}</span><b style="margin-left:auto">${+r.ovr}</b></div>`).join('')}</div>`},
+team(){
+ let sum=0,worth=0;SLOTS.forEach((s,i)=>{const c=at(i);if(c){sum+=eff(c,i);worth+=val(c)}});
+ main.innerHTML=`<div class="split"><div class="side"><b style="font-size:34px">OVR ${Math.round(sum/11)}</b><span>Giá trị 🧩 ${fmt(worth)}</span><small>${G.eq?`Huy hiệu ${S[G.eq].n} +${lv(G.eq)}`:'Chưa trang bị huy hiệu'}</small>${B('form',0,'Sơ đồ '+F[G.fm].n)}${B('auto',0,'Tự động tối ưu','go')}${B('clear',0,'Gỡ toàn bộ')}</div><div id="pitch" style="flex:1">${SLOTS.map((s,i)=>{const c=at(i);return `<div class="slot" data-slot="${i}" style="left:${s[1]}%;top:${s[2]}%">${c?card(c,'',eff(c,i)):`<div class="empty"><b>${s[0]}</b></div>`}</div>`}).join('')}</div></div>`;pos()},
+deal(){
+ let body,side=`<b>🧩 ${fmt(G.sh)}</b><small>Mảnh siêu sao</small>${B('sub','all','Cầu thủ',sub==='all'?'go':'')}${B('sub','mine','Của tôi',sub==='mine'?'go':'')}`;
+ if(sub==='all')body=ALL.map(c=>`<div class="item">${card(c)}${B('buy',c.p+'-'+c.s,'🧩 '+fmt(val(c)*6),'',G.sh<val(c)*6)}</div>`).join('');
+ else{const list=G.own.filter(c=>!G.team.includes(c.id)).sort((a,b)=>ovr(a)-ovr(b));let t=0;list.forEach(c=>{if(sel.has(c.id))t+=val(c)});
+  side+=B('pickall',0,'Chọn tự động')+B('sold',0,'Thanh lý +'+fmt(t),'go',!t)+B('torp',0,'Đổi 🔷 thăng hạng','',!t);
+  body=list.map(c=>`<div class="item ${sel.has(c.id)?'sel':''}">${card(c)}${B('mark',c.id,'🧩 '+val(c))}<br>${B('info',c.id,'Nâng cấp')}</div>`).join('')||'Không có thẻ dư. Thẻ trong đội hình không bị thanh lý.'}
+ main.innerHTML=`<div class="split"><div class="side">${side}</div><div class="grid" style="max-height:100%;flex:1;align-content:flex-start">${body}</div></div>`},
+badge(){
+ main.innerHTML=`<div class="split">${[6,7].map(s=>{const x=G.bx[s]||0,l=lv(s),got=G.bl[s]||0;return `<div class="tile" style="--c:${S[s].c}"><b>${S[s].n}</b><svg viewBox="0 0 40 44"><path d="M2 3h36v24L20 43 2 27z" fill="${S[s].c}" stroke="#ffd34d" stroke-width="3"/><path d="${CLUB[1][2]}" fill="#fff"/></svg><span>Cấp ${l}, ${l<5?x%100+'/100 XP':'tối đa'}</span><div class="bar"><i style="width:${l<5?x%100:100}%"></i></div>${B('equip',s,G.eq===s?'Đã trang bị':'Trang bị',G.eq===s?'go':'')}${B('brew',s,'Nhận 💎 '+(got+1)*100,'',got>=l)}</div>`}).join('')}</div>`},
+pass(){
+ const cell=(k,a,i)=>B('take',k+'-'+i,`${U[a[i][0]]} ${a[i][0]==='card'?S[a[i][1]].n:'x'+fmt(a[i][1])}${G.got[k+i]?' ✓':''}`,can(k,i)?'go':'',!can(k,i));
+ main.innerHTML=`<div class="split"><div class="side" style="--s:9px;align-items:center">${card({p:40,s:9})}<small>Star Pass 50 cấp</small><b>Cấp ${plv()}, ${G.pts}/${Math.min(50,plv()+1)*50}</b>${B('vip',0,G.vip?'Đã mở hàng VIP':'Mở VIP 💎 1.500','',G.vip||G.gem<1500)}${B('takeall',0,'Thu thập tất cả','go')}${B('extra',0,'Điểm dư: 💎 200','',G.pts<2550+G.extra*50)}</div><div style="display:flex;gap:5px;overflow-x:auto;flex:1;align-items:center">${FREE.map((x,i)=>`<div class="col">${cell('v',VIP,i)}<b>${i+1}</b>${cell('f',FREE,i)}</div>`).join('')}</div></div>`}};
+let db=null,auth=null,uid='',rows=[],rmsg='',mail='',ready=false,wait=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const teamOvr=()=>{SLOTS=F[G.fm].s;return Math.round(SLOTS.reduce((a,s,i)=>{const c=at(i);return a+(c?eff(c,i):0)},0)/11)};
+const typing=()=>document.activeElement&&document.activeElement.tagName==='INPUT';
+const draw=()=>{if(tab==='rank'&&!typing())render()};
+async function upload(){
+ if(!ready||!uid)return;
+ try{await db.doc('saves/'+uid).set({g:JSON.stringify(G)});if(G.nick)await db.doc('top/'+uid).set({name:G.nick,ovr:teamOvr()})}catch(e){rmsg='Chưa lưu được lên mạng. Kiểm tra Rules của Firestore.'}}
+window.cloudSave=()=>{if(!ready)return;clearTimeout(wait);wait=setTimeout(upload,2000)};
+async function loadRank(){
+ if(!db)rmsg='Không kết nối được Firebase. Kiểm tra mạng.';
+ else try{const q=await db.collection('top').orderBy('ovr','desc').limit(30).get();rows=q.docs.map(d=>({uid:d.id,...d.data()}))}catch(e){rmsg='Không tải được bảng xếp hạng.'}
+ draw()}
+async function push(){await upload();await loadRank()}
+const ERR={'auth/email-already-in-use':'Email này đã đăng ký.','auth/invalid-email':'Email không hợp lệ.','auth/weak-password':'Mật khẩu cần ít nhất 6 ký tự.','auth/invalid-credential':'Sai email hoặc mật khẩu.','auth/operation-not-allowed':'Chưa bật Email/Password trong Firebase.','auth/configuration-not-found':'Chưa bật Authentication trong Firebase.'};
+let newName='';
+const say=t=>{$('#amsg').textContent=t};
+const gate=(form,t)=>{$('#auth').style.display='flex';$('#aform').style.display=form?'flex':'none';say(t)};
+async function sign(isNew){
+ const mail=$('#mail').value.trim(),pw=$('#pw').value,n=$('#nick').value.trim().slice(0,16);
+ if(!auth)return say('Không kết nối được máy chủ. Kiểm tra mạng rồi tải lại.');
+ if(isNew&&!n)return say('Nhập tên nhân vật để đăng ký.');
+ document.activeElement.blur();newName=isNew?n:'';say('Đang xử lý…');
+ try{await auth[isNew?'createUserWithEmailAndPassword':'signInWithEmailAndPassword'](mail,pw)}catch(e){say(ERR[e.code]||'Lỗi: '+e.code)}}
+try{
+ firebase.initializeApp({apiKey:"AIzaSyD2uU8oq8_TxIwdm8SnCvcxuS7c5_Wu2CE",authDomain:"fc-mobile-998b8.firebaseapp.com",projectId:"fc-mobile-998b8",storageBucket:"fc-mobile-998b8.firebasestorage.app",messagingSenderId:"369442635855",appId:"1:369442635855:web:a369b651176fbd8e66aa3a"});
+ auth=firebase.auth();db=firebase.firestore();
+ auth.onAuthStateChanged(async u=>{
+  uid=u?u.uid:'';ready=false;
+  if(!u){gate(true,'');return}
+  gate(false,'Đang vào game…');
+  if(u){try{
+    const d=await db.doc('saves/'+uid).get();
+    if(d.exists)Object.assign(G,JSON.parse(d.data().g));
+    if(newName)G.nick=newName;
+    if(!G.nick)G.nick=u.email.split('@')[0].slice(0,16);
+    fix();
+    ready=true;rmsg='';$('#auth').style.display='none';render();await push();return
+   }catch(e){gate(false,'Không đọc được dữ liệu. Kiểm tra Firestore đã tạo và dán Rules chưa, rồi tải lại trang.')}}});
+}catch(e){say('Không kết nối được máy chủ. Kiểm tra mạng rồi tải lại.')}
+const ACT={
+info:v=>info(G.own.find(c=>c.id===+v)),
+swap:v=>pick(+v),
+up:v=>{const c=G.own.find(c=>c.id===+v),n=cost(c);if((c.r||0)>=5||G.rp<n)return;G.rp-=n;c.r=(c.r||0)+1;info(c,G.team.indexOf(c.id)<0?undefined:G.team.indexOf(c.id))},
+skill:v=>{const[id,j]=v.split('-').map(Number),c=G.own.find(c=>c.id===id);c.sk||={};const used=Object.values(c.sk).reduce((a,b)=>a+b,0);if(used<(c.r||0)&&(c.sk[j]||0)<3)c.sk[j]=(c.sk[j]||0)+1;info(c,G.team.indexOf(id)<0?undefined:G.team.indexOf(id))},
+extra:()=>{while(G.pts>=2550+G.extra*50){G.extra++;G.gem+=200}},
+torp:()=>{G.own=G.own.filter(c=>{const out=sel.has(c.id)&&!G.team.includes(c.id);if(out)G.rp+=20+Math.max(0,ovr0(c)-80)*2;return!out});sel.clear()},
+login:()=>{sign(false)},
+signup:()=>{sign(true)},
+logout:async()=>{clearTimeout(wait);await upload();ready=false;await auth.signOut();try{localStorage.removeItem('santhe')}catch(e){}location.reload()},
+codebox:()=>{modal.style.display='flex';modal.innerHTML=`<h2>Nhập code</h2><input id="code" maxlength="20" autocomplete="off" style="font:700 20px sans-serif;padding:8px;border-radius:6px;text-align:center"><p id="msg"></p><div>${B('redeem',0,'Nhận quà','go')} <button data-close>Đóng</button></div>`},
+redeem:()=>{const v=$('#code').value.trim().toLowerCase(),m=$('#msg');
+ const N={tanthu:{ticket:20,gem:3000,rp:500},trian:{gem:5000,coin:100000},thanghang:{rp:3000},fcmobile:{ticket:30,sh:3000}}[v];
+ if(N){if(G.codes[v])m.textContent='Code này bạn đã dùng rồi.';else{G.codes[v]=1;for(const k in N)G[k]+=N[k];m.textContent='Nhận quà thành công!'}return}
+ if(v==='trongdzc1'){if(G.code3)m.textContent='Code này bạn đã dùng rồi.';else{G.code3=1;G.ticket+=10;m.textContent='Bạn nhận được 10 vé!'}return}
+ if(v!=='trongdz'&&v!=='trongdz50'){m.textContent='Code không đúng.';return}
+ const k=v==='trongdz'?'code1':'code2';if(G[k]){m.textContent='Code này bạn đã dùng rồi.';return}
+ G[k]=1;if(k==='code1'){G.ticket+=20;m.textContent='Bạn nhận được 20 vé!'}else{G.gem+=5000;G.ticket+=50;m.textContent='Bạn nhận được 5.000 gem và 50 vé!'}},
+sub:v=>{sub=v},
+form:()=>{G.fm=(G.fm+1)%F.length},
+clear:()=>{G.team=Array(11).fill(null)},
+auto:()=>{const used=new Set();G.team=Array(11).fill(null);for(const exact of[1,0])SLOTS.forEach((s,i)=>{if(G.team[i])return;const c=G.own.filter(c=>!used.has(c.p)&&(!exact||P[c.p].pos===s[0])).sort((a,b)=>eff(b,i)-eff(a,i))[0];if(c){G.team[i]=c.id;used.add(c.p)}})},
+buy:v=>{const[p,s]=v.split('-').map(Number),n=val({p,s})*6;if(G.sh<n)return;G.sh-=n;show([make(s,p)],'Ký hợp đồng')},
+mark:v=>{sel.has(+v)?sel.delete(+v):sel.add(+v)},
+pickall:()=>{const seen=new Set();G.own.forEach(c=>{const k=c.p+'-'+c.s;if(!G.team.includes(c.id)&&(seen.has(k)||ovr(c)<90))sel.add(c.id);seen.add(k)})},
+sold:()=>{G.own=G.own.filter(c=>{const out=sel.has(c.id)&&!G.team.includes(c.id);if(out)G.sh+=val(c);return!out});sel.clear()},
+equip:v=>{G.eq=+v},
+brew:v=>{const got=G.bl[v]||0;if(got<lv(v)){G.bl[v]=got+1;G.gem+=(got+1)*100}},
+vip:()=>{if(!G.vip&&G.gem>=1500){G.gem-=1500;G.vip=1}},
+take:v=>{const[k,i]=v.split('-'),c=take(k,+i);if(c.length)show(c,'Quà sổ siêu sao')},
+takeall:()=>{const c=[];for(let i=0;i<50;i++)c.push(...take('f',i),...take('v',i));if(c.length)show(c,'Quà sổ siêu sao')}};
+function pick(i){
+ const used=G.team.filter((id,j)=>id&&j!==i).map(id=>G.own.find(c=>c.id===id)?.p);
+ const list=G.own.filter(c=>!used.includes(c.p)).sort((a,b)=>eff(b,i)-eff(a,i));
+ modal.style.display='flex';
+ modal.innerHTML=`<h3>Chọn cầu thủ cho vị trí ${SLOTS[i][0]} (trái vị trí bị trừ 6 OVR)</h3><div class="grid">${list.map(c=>`<div data-use="${c.id}" data-i="${i}">${card(c,'',eff(c,i))}</div>`).join('')||'Chưa có cầu thủ phù hợp.'}</div><div><button data-use="0" data-i="${i}">Gỡ thẻ</button> <button data-close>Đóng</button></div>`}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-t],[data-pack],[data-close],[data-use],[data-slot],[data-cat],[data-ev],[data-draft],[data-go],[data-skip],[data-reward],[data-claim],#gift,[data-sell],[data-x]');
+ if(!t||busy)return;const d=t.dataset;
+ if(d.t){tab=d.t;if(d.t==='rank')push()}
+ else if(d.x)ACT[d.x](d.v);
+ else if('skip' in d)return reveal();
+ else if('reward' in d)return rewards();
+ else if('claim' in d){const g=GOALS[G.claimed];if(!g||G.pts<g[0])return;for(const k in g[1])G[k]+=g[1][k];G.claimed++;render();return rewards()}
+ else if(d.cat)cat=d.cat;
+ else if(d.ev)ev=+d.ev;
+ else if(d.go){tab='shop';cat=d.go}
+ else if(d.draft){const n=+d.draft;if(G.ticket<n)return;G.ticket-=n;show(Array.from({length:n},draft),EV[ev].n)}
+ else if(d.pack){const p=PACKS[d.pack];if(G[p.cur]<p.cost||p.lim&&(G.bought[p.n]||0)>=p.lim)return;G[p.cur]-=p.cost;G.bought[p.n]=(G.bought[p.n]||0)+1;for(const k in p.get)G[k]+=p.get[k];if(p.num)show(Array.from({length:p.num},()=>make(roll(p.w))),p.n)}
+ else if('close' in d)modal.style.display='none';
+ else if(d.use){G.team[d.i]=+d.use||null;modal.style.display='none'}
+ else if(d.slot){const c=at(+d.slot);return c?info(c,+d.slot):pick(+d.slot)}
+ else if(t.id==='gift'){if(Date.now()<G.gift)return;G.coin+=3000;G.gem+=150;G.ticket++;G.gift=Date.now()+60000}
+ else if(d.sell){const c=G.own.find(x=>x.id==d.sell);if(c){G.coin+=price(c);G.own=G.own.filter(x=>x!==c);G.team=G.team.map(id=>id===c.id?null:id)}modal.style.display='none'}
+ else{const c=G.own.find(x=>x.id==d.id);modal.style.display='flex';modal.innerHTML=`${card(c)}<div><button class="go" data-sell="${c.id}">Bán +${price(c)} 🪙</button> <button data-close>Giữ lại</button></div>`;return}
+ render()});
+function tick(){const s=Math.ceil((G.gift-Date.now())/1000),b=$('#gift');b.disabled=s>0;b.textContent=s>0?`Quà sau ${s}s`:'Nhận quà'}
+function fit(){if(document.activeElement&&document.activeElement.tagName==='INPUT')return;$('#app').classList.toggle('rot',innerHeight>innerWidth);if(!busy)render()}
+addEventListener('resize',fit);setInterval(tick,1000);fit();
+</script></body></html>
